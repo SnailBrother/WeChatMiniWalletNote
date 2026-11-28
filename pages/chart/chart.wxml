@@ -1,0 +1,99 @@
+<scroll-view class="page-scroll" scroll-y>
+  <view class="page" style="padding-top: {{statusBarHeight + 10}}px;">
+    <view class="seg">
+      <view class="seg-item {{seriesType === 'expense' ? 'seg-item_active' : ''}}" data-type="expense" bindtap="switchType">支出</view>
+      <view class="seg-item {{seriesType === 'income' ? 'seg-item_active' : ''}}" data-type="income" bindtap="switchType">收入</view>
+    </view>
+
+    <view class="card chart-card">
+      <view class="chart-head">
+        <view class="chart-total-box">
+          <text class="chart-total-label">{{rangeLabel}}{{seriesType === 'expense' ? '总支出' : '总收入'}}</text>
+          <text class="chart-total">¥{{totalText}}</text>
+        </view>
+        <view class="range-toggle">
+          <view class="range-item {{range === 'week' ? 'range-item_active' : ''}}" data-range="week" bindtap="switchRange">近7天</view>
+          <view class="range-item {{range === 'month' ? 'range-item_active' : ''}}" data-range="month" bindtap="switchRange">近6月</view>
+        </view>
+      </view>
+
+      <view class="line-chart" style="width: {{chartW}}rpx; height: {{chartH}}rpx;">
+        <view
+          class="grid-line"
+          wx:for="{{grid}}"
+          wx:key="k"
+          style="top: {{item.y}}rpx; left: {{padL}}rpx; width: {{plotW}}rpx;"
+        >
+          <text class="grid-text">{{item.label}}</text>
+        </view>
+
+        <view
+          class="chart-seg {{seriesType}}"
+          wx:for="{{segments}}"
+          wx:key="k"
+          style="left: {{item.left}}rpx; top: {{item.top}}rpx; width: {{item.len}}rpx; transform: rotate({{item.angle}}deg);"
+        ></view>
+
+        <view
+          class="dot {{seriesType}}"
+          wx:for="{{points}}"
+          wx:key="k"
+          style="left: {{item.x}}rpx; top: {{item.y}}rpx;"
+        ></view>
+
+        <text
+          class="x-text"
+          wx:for="{{xLabels}}"
+          wx:key="k"
+          style="left: {{item.left}}rpx;"
+        >{{item.text}}</text>
+      </view>
+
+      <view class="chart-stats">
+        <view class="chart-stat">
+          <text class="stat-value">¥{{avgText}}</text>
+          <text class="stat-label">{{avgLabel}}</text>
+        </view>
+        <view class="stat-line"></view>
+        <view class="chart-stat">
+          <text class="stat-value">¥{{maxText}}</text>
+          <text class="stat-label">单期最高</text>
+        </view>
+        <view class="stat-line"></view>
+        <view class="chart-stat">
+          <text class="stat-value">{{countText}}</text>
+          <text class="stat-label">本月笔数</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <text class="section-title">本月{{seriesType === 'expense' ? '支出' : '收入'}}排行</text>
+      </view>
+
+      <view class="card rank-card" wx:if="{{ranking.length}}">
+        <view class="rank-item" wx:for="{{ranking}}" wx:key="categoryId">
+          <image class="rank-icon" src="{{item.iconUrl}}" mode="aspectFit" />
+          <view class="rank-main">
+            <view class="rank-top">
+              <text class="rank-name">{{item.name}}</text>
+              <text class="rank-amount">¥{{item.amountText}}</text>
+            </view>
+            <view class="rank-bar-bg">
+              <view class="rank-bar" style="width: {{item.percent}}%; background-color: #5b7cfa;"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="card empty" wx:else>
+        <text class="empty-icon">📈</text>
+        <text class="empty-text">本月还没有{{seriesType === 'expense' ? '支出' : '收入'}}记录</text>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<loading show="{{loading}}" text="{{loadingText}}" />
+<notice id="notice" />

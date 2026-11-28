@@ -1,0 +1,93 @@
+<scroll-view class="page-scroll" scroll-y>
+  <view class="page" style="padding-top: {{statusBarHeight + 10}}px;">
+    <view class="edit-bar" wx:if="{{editing}}">
+      <text class="cancel-link" bindtap="cancelEdit">取消编辑</text>
+    </view>
+
+    <view class="seg">
+      <view class="seg-item {{type === 'expense' ? 'seg-item_active' : ''}}" data-type="expense" bindtap="switchType">支出</view>
+      <view class="seg-item {{type === 'income' ? 'seg-item_active' : ''}}" data-type="income" bindtap="switchType">收入</view>
+    </view>
+
+    <view class="card amount-card">
+      <text class="amount-label">{{type === 'expense' ? '支出金额' : '收入金额'}}</text>
+      <view class="amount-row">
+        <text class="amount-symbol">¥</text>
+        <text class="amount-value {{amount ? '' : 'amount-placeholder'}}">{{amount || '0.00'}}</text>
+      </view>
+    </view>
+
+    <view class="group-title">选择分类</view>
+    <view class="card cat-grid" wx:if="{{categories.length}}">
+      <view
+        class="cat-item"
+        wx:for="{{categories}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="chooseCategory"
+      >
+        <image class="cat-img {{categoryId === item.id ? 'cat-img_active' : ''}}" src="{{item.iconUrl}}" mode="aspectFit" />
+        <text class="cat-name {{categoryId === item.id ? 'cat-name_active' : ''}}">{{item.name}}</text>
+      </view>
+    </view>
+    <view class="card empty small-empty" wx:else>
+      <text class="empty-text">暂无可用分类，请到「我的 - 分类与支付方式」添加</text>
+    </view>
+
+    <view class="group-title">支付方式</view>
+    <view class="pay-wrap" wx:if="{{payments.length}}">
+      <view
+        class="pay-chip {{paymentMethodId === item.id ? 'pay-chip_active' : ''}}"
+        wx:for="{{payments}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="choosePayment"
+      >
+        <image class="pay-img" src="{{item.iconUrl}}" mode="aspectFit" />
+        <text class="pay-name {{paymentMethodId === item.id ? 'pay-name_active' : ''}}">{{item.name}}</text>
+      </view>
+    </view>
+    <view class="card empty small-empty" wx:else>
+      <text class="empty-text">暂无支付方式，可在设置中添加</text>
+    </view>
+
+    <view class="card form-card">
+      <view class="form-row">
+        <text class="form-label">日期</text>
+        <picker mode="date" value="{{date}}" bindchange="onDateChange">
+          <view class="form-value">{{date}} ›</view>
+        </picker>
+      </view>
+      <view class="form-row">
+        <text class="form-label">备注</text>
+        <input
+          class="form-input"
+          value="{{note}}"
+          placeholder="写点什么（选填）"
+          placeholder-class="form-placeholder"
+          maxlength="50"
+          bindinput="onNoteInput"
+        />
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<view class="keypad">
+  <view class="keypad-body">
+    <view class="keypad-grid">
+      <view
+        class="key {{item === 'del' ? 'key-del' : ''}}"
+        wx:for="{{keys}}"
+        wx:key="*this"
+        data-key="{{item}}"
+        hover-class="key_hover"
+        bindtap="onKey"
+      >{{item === 'del' ? '⌫' : item}}</view>
+    </view>
+    <view class="key-save" bindtap="save">{{editing ? '保存修改' : '保存'}}</view>
+  </view>
+</view>
+
+<loading show="{{loading}}" text="{{loadingText}}" />
+<notice id="notice" />

@@ -1,0 +1,243 @@
+.cancel-link {
+  font-size: 24rpx;
+  color: #8a93a6;
+}
+
+.amount-card {
+  padding: 22rpx 30rpx 16rpx;
+}
+
+/* 键盘常驻底部，页面底部留出空间避免内容被遮挡 */
+.page {
+  padding-bottom: 520rpx;
+}
+
+.amount-label {
+  font-size: 22rpx;
+  color: #8a93a6;
+}
+
+.amount-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 6rpx;
+}
+
+.amount-symbol {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #26304a;
+  margin-right: 10rpx;
+}
+
+.amount-value {
+  flex: 1;
+  font-size: 54rpx;
+  font-weight: 700;
+  color: #1d2433;
+  line-height: 76rpx;
+}
+
+.amount-placeholder {
+  color: #ccd2de;
+}
+
+/* 紧凑布局：让分类和支付方式尽量一屏放下 */
+.group-title {
+  margin: 22rpx 6rpx 10rpx;
+  font-size: 24rpx;
+}
+
+.edit-bar {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  padding: 4rpx 0 12rpx;
+}
+
+.cat-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  padding: 18rpx 4rpx 0;
+}
+
+.cat-item {
+  width: 11.1111%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: 10rpx;
+}
+
+.cat-img {
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 10rpx;
+  background-color: #f6f8fd;
+  border: 2rpx solid transparent;
+  box-sizing: border-box;
+}
+
+.cat-img_active {
+  border-color: #5b7cfa;
+  background-color: #eef1ff;
+}
+
+.cat-name {
+  font-size: 18rpx;
+  color: #6b7488;
+  margin-top: 2rpx;
+}
+
+.cat-name_active {
+  color: #5b7cfa;
+  font-weight: 600;
+}
+
+.pay-wrap {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.pay-chip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 6rpx 14rpx;
+  background-color: #ffffff;
+  border-radius: 14rpx;
+  border: 2rpx solid #eef1f7;
+  margin: 0 10rpx 10rpx 0;
+  box-shadow: 0 6rpx 14rpx rgba(31, 42, 74, 0.04);
+}
+
+.pay-chip_active {
+  border-color: #5b7cfa;
+  background-color: #f2f5ff;
+}
+
+.pay-img {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 6rpx;
+}
+
+.pay-name {
+  font-size: 21rpx;
+  color: #5a6478;
+}
+
+.pay-name_active {
+  color: #5b7cfa;
+  font-weight: 600;
+}
+
+.small-empty {
+  padding: 34rpx 30rpx;
+}
+
+.form-card {
+  padding: 4rpx 30rpx;
+  margin-top: 20rpx;
+}
+
+.form-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 84rpx;
+  border-bottom: 1rpx solid #f3f5fa;
+}
+
+.form-row:last-child {
+  border-bottom: none;
+}
+
+.form-label {
+  font-size: 27rpx;
+  color: #3a4256;
+  font-weight: 500;
+}
+
+.form-value {
+  font-size: 26rpx;
+  color: #5b7cfa;
+}
+
+.form-input {
+  flex: 1;
+  text-align: right;
+  font-size: 26rpx;
+  color: #3a4256;
+  margin-left: 40rpx;
+}
+
+.form-placeholder {
+  color: #b3bac8;
+}
+
+/* 自绘数字键盘（常驻） */
+.keypad {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 91;
+  background-color: #ffffff;
+  border-radius: 28rpx 28rpx 0 0;
+  padding: 14rpx 20rpx 20rpx;
+  box-shadow: 0 -10rpx 32rpx rgba(15, 23, 42, 0.10);
+}
+
+.keypad-body {
+  display: flex;
+  flex-direction: row;
+}
+
+.keypad-grid {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+
+.key {
+  width: 33.3333%;
+  height: 94rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 38rpx;
+  color: #1d2433;
+  border-radius: 16rpx;
+  box-sizing: border-box;
+}
+
+.key_hover {
+  background-color: #f2f4f9;
+}
+
+.key-del {
+  font-size: 30rpx;
+  color: #6b7488;
+}
+
+.key-save {
+  width: 168rpx;
+  margin-left: 14rpx;
+  border-radius: 20rpx;
+  background-color: #5b7cfa;
+  background-image: linear-gradient(135deg, #5b7cfa, #8e7cff);
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 28rpx rgba(91, 124, 250, 0.32);
+}

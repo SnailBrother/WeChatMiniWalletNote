@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "componentFramework": "glass-easel",
+  "glassEaselWebview": true,
+  "usingComponents": {
+    "loading": "/components/loading/loading",
+    "notice": "/components/notice/notice"
+  }
+}

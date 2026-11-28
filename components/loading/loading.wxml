@@ -1,0 +1,14 @@
+<view class="loading-mask" wx:if="{{show}}">
+  <view class="loading-body">
+    <view class="loading-logo">¥</view>
+    <text class="loading-title">WalletNote</text>
+    <text class="loading-sub">记账本</text>
+    <view class="loading-dots">
+      <view class="loading-dot loading-dot1"></view>
+      <view class="loading-dot loading-dot2"></view>
+      <view class="loading-dot loading-dot3"></view>
+    </view>
+    <text class="loading-text">{{text}}</text>
+    <text class="loading-tip">数据安全存储在云端数据库</text>
+  </view>
+</view>

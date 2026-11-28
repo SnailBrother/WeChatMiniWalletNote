@@ -1,0 +1,68 @@
+<scroll-view class="page-scroll" scroll-y>
+  <view class="page" style="padding-top: {{statusBarHeight + 10}}px;">
+    <view class="seg">
+      <view
+        class="seg-item {{mode === item.key ? 'seg-item_active' : ''}}"
+        wx:for="{{modes}}"
+        wx:key="key"
+        data-mode="{{item.key}}"
+        bindtap="switchMode"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="period-bar">
+      <view class="period-arrow" data-dir="-1" bindtap="shift">‹</view>
+      <text class="period-label">{{periodLabel}}</text>
+      <view class="period-arrow" data-dir="1" bindtap="shift">›</view>
+    </view>
+
+    <view class="card summary">
+      <view class="summary-item">
+        <text class="summary-label">支出</text>
+        <text class="summary-value expense">¥{{expenseText}}</text>
+      </view>
+      <view class="summary-line"></view>
+      <view class="summary-item">
+        <text class="summary-label">收入</text>
+        <text class="summary-value income">¥{{incomeText}}</text>
+      </view>
+    </view>
+
+    <view class="group" wx:for="{{groups}}" wx:key="key" wx:for-item="group">
+      <view class="group-head">
+        <text class="group-label">{{group.label}}</text>
+        <text class="group-sum">支 ¥{{group.expenseText}} · 收 ¥{{group.incomeText}}</text>
+      </view>
+      <view class="card list-card">
+        <view
+          class="record"
+          wx:for="{{group.records}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onRecordTap"
+          bindlongpress="onRecordLongPress"
+        >
+          <image class="record-img" src="{{item.catIconUrl}}" mode="aspectFit" />
+          <view class="record-main">
+            <text class="record-name">{{item.catName}}</text>
+            <text class="record-note">{{item.note || '无备注'}}</text>
+          </view>
+          <view class="record-right">
+            <text class="record-amount {{item.typeClass}}">{{item.amountSigned}}</text>
+            <text class="record-time">{{item.payName}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="card empty" wx:if="{{!groups.length && !loading}}">
+      <text class="empty-icon">🗒️</text>
+      <text class="empty-text">该时间段暂无记录</text>
+    </view>
+
+    <view class="tip-text" wx:if="{{groups.length}}">点击记录可修改，长按可删除</view>
+  </view>
+</scroll-view>
+
+<loading show="{{loading}}" text="{{loadingText}}" />
+<notice id="notice" />

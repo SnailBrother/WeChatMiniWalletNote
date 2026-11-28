@@ -1,0 +1,272 @@
+.dict-page {
+  padding-bottom: 120rpx;
+}
+
+.dict-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 0 30rpx;
+}
+
+.back-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: #3a4256;
+  font-size: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(31, 42, 74, 0.06);
+}
+
+.head-placeholder {
+  width: 64rpx;
+  height: 64rpx;
+}
+
+.direction-seg {
+  margin-top: -6rpx;
+}
+
+.dict-list {
+  padding: 6rpx 28rpx;
+}
+
+.dict-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f3f5fa;
+}
+
+.dict-row:last-child {
+  border-bottom: none;
+}
+
+.dict-icon {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 22rpx;
+  background-color: #f6f8fd;
+  margin-right: 22rpx;
+  flex-shrink: 0;
+}
+
+.dict-main {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.dict-name {
+  font-size: 29rpx;
+  color: #1d2433;
+  font-weight: 500;
+}
+
+.dict-status {
+  font-size: 20rpx;
+  color: #9aa3b2;
+  background-color: #f2f4f9;
+  border-radius: 10rpx;
+  padding: 4rpx 10rpx;
+  margin-left: 12rpx;
+}
+
+.dict-edit {
+  font-size: 23rpx;
+  color: #5b7cfa;
+}
+
+.add-btn {
+  margin-top: 32rpx;
+  height: 92rpx;
+  border-radius: 24rpx;
+  border: 2rpx dashed #b9c4e8;
+  background-color: #f7f9ff;
+  color: #5b7cfa;
+  font-size: 28rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dict-tip {
+  text-align: center;
+  font-size: 21rpx;
+  color: #b3bac8;
+  margin-top: 28rpx;
+}
+
+/* 编辑弹层 */
+.sheet-mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 800;
+  background-color: rgba(20, 24, 35, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+}
+
+.sheet {
+  background-color: #ffffff;
+  border-radius: 36rpx 36rpx 0 0;
+  padding: 32rpx 36rpx;
+  padding-bottom: 32rpx;
+  padding-bottom: calc(32rpx + env(safe-area-inset-bottom));
+  animation: sheet-in 0.22s ease-out;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(40rpx);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheet-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 26rpx;
+}
+
+.sheet-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #1d2433;
+}
+
+.sheet-close {
+  font-size: 30rpx;
+  color: #9aa3b2;
+  padding: 8rpx 12rpx;
+}
+
+.sheet-label {
+  font-size: 23rpx;
+  color: #8a93a6;
+  margin: 18rpx 0 12rpx;
+}
+
+.sheet-input {
+  height: 88rpx;
+  border-radius: 20rpx;
+  background-color: #f6f8fd;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  color: #1d2433;
+}
+
+.sheet-placeholder {
+  color: #b3bac8;
+}
+
+.icon-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.icon-cell {
+  width: 18%;
+  height: 96rpx;
+  border-radius: 22rpx;
+  background-color: #f6f8fd;
+  border: 3rpx solid transparent;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16rpx;
+}
+
+.icon-cell_active {
+  border-color: #5b7cfa;
+  background-color: #eef1ff;
+}
+
+.icon-img {
+  width: 68rpx;
+  height: 68rpx;
+}
+
+.sheet-status {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10rpx;
+  padding: 18rpx 0;
+  border-top: 1rpx solid #f3f5fa;
+}
+
+.sheet-status-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-label-inline {
+  font-size: 26rpx;
+  color: #3a4256;
+  font-weight: 500;
+}
+
+.sheet-status-desc {
+  font-size: 20rpx;
+  color: #9aa3b2;
+  margin-top: 6rpx;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-direction: row;
+  margin-top: 24rpx;
+}
+
+.sheet-btn {
+  flex: 1;
+  height: 88rpx;
+  border-radius: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 29rpx;
+}
+
+.sheet-btn_cancel {
+  background-color: #f2f4f9;
+  color: #5a6478;
+  margin-right: 20rpx;
+}
+
+.sheet-btn_save {
+  background-color: #5b7cfa;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.sheet-delete {
+  text-align: center;
+  font-size: 24rpx;
+  color: #e04a5f;
+  margin-top: 24rpx;
+}

@@ -1,0 +1,117 @@
+<scroll-view class="page-scroll" scroll-y>
+  <view class="page" style="padding-top: {{statusBarHeight + 10}}px;">
+    <view class="header">
+      <view class="header-left">
+        <text class="greeting">{{greeting}}</text>
+        <text class="date">{{todayLabel}}</text>
+      </view>
+      <view class="avatar" bindtap="goMine">
+        <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+        <text wx:else>🐷</text>
+      </view>
+    </view>
+
+    <view class="error-tip" wx:if="{{error}}">
+      <text class="error-text">{{error}}</text>
+      <text class="error-retry" bindtap="retry">重试</text>
+    </view>
+
+    <view class="balance-card">
+      <view class="balance-top">
+        <text class="balance-label">本月结余</text>
+        <view class="month-switch">
+          <text class="month-arrow" data-dir="-1" bindtap="changeMonth">‹</text>
+          <text class="month-text">{{monthText}}</text>
+          <text class="month-arrow" data-dir="1" bindtap="changeMonth">›</text>
+        </view>
+      </view>
+
+      <text class="balance-amount">¥{{balanceText}}</text>
+
+      <view class="flow-row">
+        <view class="flow-item">
+          <text class="flow-label">支出</text>
+          <text class="flow-value flow-expense">¥{{expenseText}}</text>
+        </view>
+        <view class="flow-item">
+          <text class="flow-label">收入</text>
+          <text class="flow-value flow-income">¥{{incomeText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="ratio-card">
+      <view class="ratio-head">
+        <text class="ratio-title">分类占比</text>
+        <text class="ratio-more" bindtap="goChart">查看全部分类 ›</text>
+      </view>
+
+      <view class="ratio-body" wx:if="{{hasRatio}}">
+        <view class="donut">
+          <view
+            class="donut-tick"
+            wx:for="{{ringTicks}}"
+            wx:key="k"
+            style="transform: rotate({{item.angle}}deg) translateY(-96rpx); background-color: {{item.color}};"
+          ></view>
+          <view class="donut-center">
+            <text class="donut-amount">¥{{donutAmount}}</text>
+            <text class="donut-caption">本月支出</text>
+          </view>
+        </view>
+
+        <view class="ratio-legend">
+          <view class="legend-item" wx:for="{{ratioItems}}" wx:key="id">
+            <view class="legend-dot" style="background-color: {{item.color}};"></view>
+            <text class="legend-name">{{item.name}}</text>
+            <text class="legend-percent">{{item.percentText}}%</text>
+            <text class="legend-amount">¥{{item.amountText}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="ratio-empty" wx:else>本月还没有支出记录</view>
+    </view>
+
+    <view class="section">
+      <view class="section-head">
+        <text class="section-title">{{topType === 'income' ? '收入' : '消费'}} TOP5</text>
+        <view class="top-switch">
+          <text
+            class="top-tab {{topType === 'expense' ? 'top-tab_active' : ''}}"
+            data-type="expense"
+            bindtap="switchTop"
+          >支出</text>
+          <text
+            class="top-tab {{topType === 'income' ? 'top-tab_active' : ''}}"
+            data-type="income"
+            bindtap="switchTop"
+          >收入</text>
+        </view>
+      </view>
+
+      <view class="card top-card" wx:if="{{topList.length}}">
+        <view class="top-item" wx:for="{{topList}}" wx:key="id">
+          <image class="top-icon" src="{{item.iconUrl}}" mode="aspectFit" />
+          <text class="top-name">{{item.name}}</text>
+          <view class="top-bar">
+            <view
+              class="top-bar-inner"
+              style="width: {{item.barWidth}}%; background-color: {{item.color}};"
+            ></view>
+          </view>
+          <text class="top-amount">¥{{item.amountText}}</text>
+          <text class="top-percent">{{item.percent}}%</text>
+        </view>
+      </view>
+
+      <view class="card empty" wx:else>
+        <text class="empty-icon">🌱</text>
+        <text class="empty-text">本月暂无{{topType === 'income' ? '收入' : '支出'}}记录</text>
+      </view>
+    </view>
+  </view>
+</scroll-view>
+
+<loading show="{{loading}}" text="{{loadingText}}" />
+<notice id="notice" />

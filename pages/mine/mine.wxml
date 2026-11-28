@@ -1,0 +1,94 @@
+<scroll-view class="page-scroll" scroll-y>
+  <view class="page" style="padding-top: {{statusBarHeight + 10}}px;">
+    <view class="card profile">
+      <view class="profile-top">
+        <view class="profile-avatar" bindtap="changeAvatar">
+          <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
+          <text wx:else>🐷</text>
+        </view>
+        <view class="profile-info">
+          <text class="profile-name">{{nickName}}</text>
+          <text class="profile-desc">坚持记账 {{dayCount}} 天 · 共 {{recordCount}} 笔</text>
+        </view>
+      </view>
+
+      <view class="profile-stats">
+        <view class="profile-stat">
+          <text class="profile-stat-value">¥{{totalExpenseText}}</text>
+          <text class="profile-stat-label">累计支出</text>
+        </view>
+        <view class="stat-divider"></view>
+        <view class="profile-stat">
+          <text class="profile-stat-value income">¥{{totalIncomeText}}</text>
+          <text class="profile-stat-label">累计收入</text>
+        </view>
+        <view class="stat-divider"></view>
+        <view class="profile-stat">
+          <text class="profile-stat-value">{{recordCount}}</text>
+          <text class="profile-stat-label">记账笔数</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="group-title">账本设置</view>
+    <view class="card setting-card">
+      <view class="setting-row" bindtap="goDict">
+        <view class="setting-main">
+          <text class="setting-name">分类与支付方式</text>
+          <text class="setting-desc">新增、修改分类和支付方式，更换图标</text>
+        </view>
+        <text class="setting-arrow">›</text>
+      </view>
+      <view class="setting-row">
+        <view class="setting-main">
+          <text class="setting-name">数据存储</text>
+          <text class="setting-desc">记账数据已加密同步到云端数据库</text>
+        </view>
+        <text class="setting-value">云端</text>
+      </view>
+    </view>
+
+    <view class="group-title">通知与提醒</view>
+    <view class="card setting-card">
+      <view class="setting-row">
+        <view class="setting-main">
+          <text class="setting-name">记账提醒</text>
+          <text class="setting-desc">每天提醒你记录收支</text>
+        </view>
+        <switch checked="{{settings.reminder}}" color="#5B7CFA" data-key="reminder" bindchange="toggle" />
+      </view>
+
+      <view class="setting-row">
+        <view class="setting-main">
+          <text class="setting-name">每日提醒</text>
+          <text class="setting-desc">每晚推送一条记账小结</text>
+        </view>
+        <switch checked="{{settings.dailyTip}}" color="#5B7CFA" data-key="dailyTip" bindchange="toggle" />
+      </view>
+
+      <view class="setting-row">
+        <view class="setting-main">
+          <text class="setting-name">通知声音</text>
+          <text class="setting-desc">操作成功时播放提示音</text>
+        </view>
+        <switch checked="{{settings.notifySound}}" color="#5B7CFA" data-key="notifySound" bindchange="toggle" />
+      </view>
+    </view>
+
+    <view class="group-title">其他</view>
+    <view class="card setting-card">
+      <view class="setting-row" bindtap="about">
+        <view class="setting-main">
+          <text class="setting-name">关于 WalletNote</text>
+          <text class="setting-desc">v2.0.0 · 云端记账版</text>
+        </view>
+        <text class="setting-arrow">›</text>
+      </view>
+    </view>
+
+    <view class="footer">数据实时同步 · 换设备登录也不会丢失</view>
+  </view>
+</scroll-view>
+
+<loading show="{{loading}}" text="{{loadingText}}" />
+<notice id="notice" />

@@ -1,0 +1,139 @@
+.period-bar {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24rpx;
+}
+
+.period-arrow {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: #6b7488;
+  font-size: 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 20rpx rgba(31, 42, 74, 0.06);
+}
+
+.period-label {
+  min-width: 300rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #26304a;
+}
+
+.summary {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 28rpx 20rpx;
+}
+
+.summary-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.summary-label {
+  font-size: 23rpx;
+  color: #8a93a6;
+}
+
+.summary-value {
+  font-size: 36rpx;
+  font-weight: 700;
+  margin-top: 10rpx;
+}
+
+.summary-value.expense {
+  color: #f4576b;
+}
+
+.summary-value.income {
+  color: #22b573;
+}
+
+.summary-line {
+  width: 1rpx;
+  height: 56rpx;
+  background-color: #eef1f7;
+}
+
+.group {
+  margin-top: 32rpx;
+}
+
+.group-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8rpx 14rpx;
+}
+
+.group-label {
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #3a4256;
+}
+
+.group-sum {
+  font-size: 21rpx;
+  color: #a2aabb;
+}
+
+/* 明细列表字体整体调小 */
+.list-card .record {
+  padding: 18rpx 0;
+}
+
+.record-img {
+  width: 66rpx;
+  height: 66rpx;
+  border-radius: 20rpx;
+  margin-right: 18rpx;
+}
+
+.record-name {
+  font-size: 26rpx;
+}
+
+.record-note {
+  font-size: 20rpx;
+  margin-top: 4rpx;
+}
+
+.record-amount {
+  font-size: 27rpx;
+}
+
+.record-time {
+  font-size: 19rpx;
+  margin-top: 4rpx;
+}
+
+.group-label {
+  font-size: 24rpx;
+}
+
+.group-sum {
+  font-size: 20rpx;
+}
+
+.summary-value {
+  font-size: 32rpx;
+}
+
+.tip-text {
+  text-align: center;
+  font-size: 21rpx;
+  color: #b3bac8;
+  margin-top: 36rpx;
+}

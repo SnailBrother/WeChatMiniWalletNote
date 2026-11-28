@@ -1,0 +1,209 @@
+.chart-card {
+  padding: 30rpx 24rpx 10rpx;
+}
+
+.chart-head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 0 10rpx;
+}
+
+.chart-total-box {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-total-label {
+  font-size: 23rpx;
+  color: #8a93a6;
+}
+
+.chart-total {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #1d2433;
+  margin-top: 8rpx;
+}
+
+.range-toggle {
+  display: flex;
+  flex-direction: row;
+  background-color: #f2f4f9;
+  border-radius: 16rpx;
+  padding: 5rpx;
+}
+
+.range-item {
+  padding: 8rpx 18rpx;
+  font-size: 21rpx;
+  color: #8a93a6;
+  border-radius: 12rpx;
+}
+
+.range-item_active {
+  background-color: #ffffff;
+  color: #5b7cfa;
+  font-weight: 600;
+  box-shadow: 0 4rpx 10rpx rgba(91, 124, 250, 0.14);
+}
+
+/* 折线图 */
+.line-chart {
+  position: relative;
+  margin: 26rpx auto 0;
+}
+
+.grid-line {
+  position: absolute;
+  height: 1rpx;
+  background-color: #eef1f7;
+}
+
+.grid-text {
+  position: absolute;
+  top: -14rpx;
+  left: -52rpx;
+  width: 46rpx;
+  text-align: right;
+  font-size: 19rpx;
+  color: #b3bac8;
+}
+
+.chart-seg {
+  position: absolute;
+  height: 4rpx;
+  border-radius: 2rpx;
+  transform-origin: 0 50%;
+}
+
+.chart-seg.expense {
+  background-color: #f4576b;
+}
+
+.chart-seg.income {
+  background-color: #22b573;
+}
+
+.dot {
+  position: absolute;
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  border: 3rpx solid #ffffff;
+  margin-left: -9rpx;
+  margin-top: -9rpx;
+  box-shadow: 0 2rpx 8rpx rgba(31, 42, 74, 0.16);
+}
+
+.dot.expense {
+  background-color: #f4576b;
+}
+
+.dot.income {
+  background-color: #22b573;
+}
+
+.x-text {
+  position: absolute;
+  top: 262rpx;
+  width: 70rpx;
+  text-align: center;
+  font-size: 19rpx;
+  color: #9aa3b2;
+}
+
+/* 图表底部统计 */
+.chart-stats {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 18rpx;
+  padding: 20rpx 0 24rpx;
+  border-top: 1rpx solid #f3f5fa;
+}
+
+.chart-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-value {
+  font-size: 27rpx;
+  font-weight: 700;
+  color: #26304a;
+}
+
+.stat-label {
+  font-size: 20rpx;
+  color: #9aa3b2;
+  margin-top: 8rpx;
+}
+
+.stat-line {
+  width: 1rpx;
+  height: 46rpx;
+  background-color: #eef1f7;
+}
+
+/* 排行 */
+.rank-card {
+  padding: 12rpx 28rpx;
+}
+
+.rank-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 20rpx 0;
+}
+
+.rank-icon {
+  width: 68rpx;
+  height: 68rpx;
+  border-radius: 20rpx;
+  background-color: #f6f8fd;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.rank-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.rank-top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rank-name {
+  font-size: 26rpx;
+  color: #3a4256;
+  font-weight: 500;
+}
+
+.rank-amount {
+  font-size: 26rpx;
+  color: #26304a;
+  font-weight: 600;
+}
+
+.rank-bar-bg {
+  height: 12rpx;
+  border-radius: 6rpx;
+  background-color: #f2f4f9;
+  margin-top: 14rpx;
+  overflow: hidden;
+}
+
+.rank-bar {
+  height: 12rpx;
+  border-radius: 6rpx;
+}

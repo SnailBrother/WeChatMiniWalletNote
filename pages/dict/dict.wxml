@@ -1,0 +1,88 @@
+<scroll-view class="page-scroll" scroll-y>
+  <view class="page dict-page" style="padding-top: {{statusBarHeight + 10}}px;">
+    <view class="dict-head">
+      <view class="back-btn" bindtap="goBack">‹</view>
+    </view>
+
+    <view class="seg">
+      <view class="seg-item {{kind === 'category' ? 'seg-item_active' : ''}}" data-kind="category" bindtap="switchKind">分类</view>
+      <view class="seg-item {{kind === 'payment' ? 'seg-item_active' : ''}}" data-kind="payment" bindtap="switchKind">支付方式</view>
+    </view>
+
+    <view class="seg direction-seg">
+      <view class="seg-item {{direction === 1 ? 'seg-item_active' : ''}}" data-direction="1" bindtap="switchDirection">支出{{kind === 'category' ? '分类' : '方式'}}</view>
+      <view class="seg-item {{direction === 2 ? 'seg-item_active' : ''}}" data-direction="2" bindtap="switchDirection">收入{{kind === 'category' ? '分类' : '方式'}}</view>
+    </view>
+
+    <view class="card dict-list" wx:if="{{list.length}}">
+      <view class="dict-row" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="openEdit">
+        <image class="dict-icon" src="{{item.iconUrl}}" mode="aspectFit" />
+        <view class="dict-main">
+          <text class="dict-name">{{item.name}}</text>
+          <text class="dict-status" wx:if="{{item.status !== 1}}">已停用</text>
+        </view>
+        <text class="dict-edit">编辑 ›</text>
+      </view>
+    </view>
+
+    <view class="card empty" wx:if="{{!list.length && !loading}}">
+      <text class="empty-icon">🗂️</text>
+      <text class="empty-text">还没有{{kind === 'category' ? '分类' : '支付方式'}}，点击下方按钮添加</text>
+    </view>
+
+    <view class="add-btn" bindtap="openCreate">＋ 新增{{kind === 'category' ? '分类' : '支付方式'}}</view>
+
+    <view class="dict-tip">图标来自云端图库（1-10），可随时更换</view>
+  </view>
+</scroll-view>
+
+<!-- 编辑弹层 -->
+<view class="sheet-mask" wx:if="{{sheet.visible}}" catchtap="closeSheet">
+  <view class="sheet" catchtap="stopScroll">
+    <view class="sheet-head">
+      <text class="sheet-title">{{sheet.mode === 'create' ? '新增' : '编辑'}}{{kind === 'category' ? '分类' : '支付方式'}}</text>
+      <text class="sheet-close" bindtap="closeSheet">✕</text>
+    </view>
+
+    <view class="sheet-label">名称</view>
+    <input
+      class="sheet-input"
+      value="{{sheet.name}}"
+      maxlength="20"
+      placeholder="例如：餐饮 / 微信"
+      placeholder-class="sheet-placeholder"
+      bindinput="onNameInput"
+    />
+
+    <view class="sheet-label">选择图标</view>
+    <view class="icon-grid">
+      <view
+        class="icon-cell {{sheet.iconId === item.id ? 'icon-cell_active' : ''}}"
+        wx:for="{{icons}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="pickIcon"
+      >
+        <image class="icon-img" src="{{item.url}}" mode="aspectFit" />
+      </view>
+    </view>
+
+    <view class="sheet-status" wx:if="{{sheet.mode === 'edit'}}">
+      <view class="sheet-status-text">
+        <text class="sheet-label-inline">启用状态</text>
+        <text class="sheet-status-desc">停用后不出现在记账选择里</text>
+      </view>
+      <switch checked="{{sheet.status === 1}}" color="#5B7CFA" bindchange="onStatusChange" />
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn sheet-btn_cancel" bindtap="closeSheet">取消</view>
+      <view class="sheet-btn sheet-btn_save" bindtap="save">保存</view>
+    </view>
+
+    <view class="sheet-delete" wx:if="{{sheet.mode === 'edit'}}" bindtap="remove">删除该{{kind === 'category' ? '分类' : '支付方式'}}</view>
+  </view>
+</view>
+
+<loading show="{{loading}}" text="{{loadingText}}" />
+<notice id="notice" />

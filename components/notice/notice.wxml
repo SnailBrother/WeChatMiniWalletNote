@@ -1,0 +1,20 @@
+<view class="toast-layer" wx:if="{{visible && mode === 'toast'}}">
+  <view class="toast">
+    <view class="toast-icon toast-icon_{{type}}">{{icon}}</view>
+    <view class="toast-main">
+      <text class="toast-title">{{title}}</text>
+      <text class="toast-desc" wx:if="{{desc}}">{{desc}}</text>
+    </view>
+  </view>
+</view>
+
+<view class="dialog-mask" wx:if="{{visible && mode === 'dialog'}}" catchtap="onCancel">
+  <view class="dialog" catchtap="noop">
+    <text class="dialog-title">{{title}}</text>
+    <text class="dialog-desc" wx:if="{{desc}}">{{desc}}</text>
+    <view class="dialog-actions">
+      <view class="dialog-btn dialog-btn_cancel" bindtap="onCancel">{{cancelText}}</view>
+      <view class="dialog-btn dialog-btn_ok {{danger ? 'dialog-btn_danger' : ''}}" bindtap="onConfirm">{{confirmText}}</view>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,360 @@
+.header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 2rpx 30rpx;
+}
+
+.error-tip {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #fff1f2;
+  border-radius: 18rpx;
+  padding: 18rpx 24rpx;
+  margin-bottom: 22rpx;
+}
+
+.error-text {
+  font-size: 23rpx;
+  color: #e04a5f;
+  flex: 1;
+  margin-right: 16rpx;
+}
+
+.error-retry {
+  font-size: 24rpx;
+  color: #5b7cfa;
+  font-weight: 600;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.greeting {
+  font-size: 42rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.date {
+  font-size: 24rpx;
+  color: #8a93a6;
+  margin-top: 8rpx;
+}
+
+.avatar {
+  width: 84rpx;
+  height: 84rpx;
+  border-radius: 50%;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42rpx;
+  box-shadow: 0 10rpx 26rpx rgba(31, 42, 74, 0.08);
+  overflow: hidden;
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+/* 本月结余卡片 */
+.balance-card {
+  background-image: linear-gradient(135deg, #fbf6e6, #f5eeda);
+  border-radius: 36rpx;
+  padding: 32rpx 34rpx 30rpx;
+  box-shadow: 0 16rpx 36rpx rgba(151, 127, 58, 0.10);
+}
+
+.balance-top {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.balance-label {
+  font-size: 24rpx;
+  color: #7c7052;
+}
+
+.month-switch {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.month-arrow {
+  width: 40rpx;
+  height: 40rpx;
+  text-align: center;
+  line-height: 38rpx;
+  font-size: 26rpx;
+  color: #9a8d6a;
+}
+
+.month-text {
+  font-size: 22rpx;
+  color: #9a8d6a;
+  margin: 0 4rpx;
+}
+
+.balance-amount {
+  display: block;
+  font-size: 68rpx;
+  font-weight: 700;
+  color: #2b2718;
+  letter-spacing: 1rpx;
+  margin-top: 16rpx;
+}
+
+.flow-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 18rpx;
+}
+
+.flow-item {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  margin-right: 46rpx;
+}
+
+.flow-label {
+  font-size: 23rpx;
+  color: #7c7052;
+  margin-right: 10rpx;
+}
+
+.flow-value {
+  font-size: 27rpx;
+  font-weight: 700;
+}
+
+.flow-expense {
+  color: #e0574c;
+}
+
+.flow-income {
+  color: #3e9b5f;
+}
+
+/* 分类占比卡片 */
+.ratio-card {
+  margin-top: 24rpx;
+  background-color: #ffffff;
+  border-radius: 36rpx;
+  padding: 28rpx 28rpx 22rpx;
+  box-shadow: 0 12rpx 32rpx rgba(31, 42, 74, 0.05);
+}
+
+.ratio-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ratio-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #2b2718;
+}
+
+.ratio-more {
+  font-size: 22rpx;
+  color: #9a957f;
+}
+
+.ratio-body {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-top: 18rpx;
+}
+
+.donut {
+  width: 270rpx;
+  height: 270rpx;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.donut-tick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8rpx;
+  height: 26rpx;
+  margin-left: -4rpx;
+  margin-top: -13rpx;
+  border-radius: 4rpx;
+}
+
+.donut-center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.donut-amount {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #2b2718;
+}
+
+.donut-caption {
+  font-size: 20rpx;
+  color: #9a957f;
+  margin-top: 6rpx;
+}
+
+.ratio-legend {
+  flex: 1;
+  margin-left: 22rpx;
+  display: flex;
+  flex-direction: column;
+}
+
+.legend-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 9rpx 0;
+}
+
+.legend-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 8rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.legend-name {
+  flex: 1;
+  font-size: 24rpx;
+  color: #3a4256;
+}
+
+.legend-percent {
+  width: 74rpx;
+  text-align: right;
+  font-size: 22rpx;
+  color: #8a93a6;
+}
+
+.legend-amount {
+  width: 136rpx;
+  text-align: right;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #3a4256;
+}
+
+.ratio-empty {
+  padding: 40rpx 0 30rpx;
+  text-align: center;
+  font-size: 23rpx;
+  color: #a2aabb;
+}
+
+/* TOP5 排行 */
+.top-switch {
+  display: flex;
+  flex-direction: row;
+  background-color: #eef1f7;
+  border-radius: 18rpx;
+  padding: 4rpx;
+}
+
+.top-tab {
+  padding: 6rpx 20rpx;
+  font-size: 22rpx;
+  color: #8a93a6;
+  border-radius: 14rpx;
+}
+
+.top-tab_active {
+  background-color: #ffffff;
+  color: #3a4256;
+  font-weight: 600;
+  box-shadow: 0 4rpx 12rpx rgba(31, 42, 74, 0.08);
+}
+
+.top-card {
+  padding: 8rpx 26rpx;
+}
+
+.top-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f3f5fa;
+}
+
+.top-item:last-child {
+  border-bottom: none;
+}
+
+.top-icon {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 14rpx;
+  background-color: #f6f8fd;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+
+.top-name {
+  width: 108rpx;
+  font-size: 24rpx;
+  color: #3a4256;
+  flex-shrink: 0;
+}
+
+.top-bar {
+  flex: 1;
+  height: 14rpx;
+  border-radius: 7rpx;
+  background-color: #eef1f7;
+  overflow: hidden;
+  margin: 0 16rpx;
+}
+
+.top-bar-inner {
+  height: 14rpx;
+  border-radius: 7rpx;
+}
+
+.top-amount {
+  width: 138rpx;
+  text-align: right;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #2b2718;
+}
+
+.top-percent {
+  width: 64rpx;
+  text-align: right;
+  font-size: 21rpx;
+  color: #a2aabb;
+}
