@@ -1,0 +1,91 @@
+<scroll-view class="page-scroll" scroll-y>
+  <view class="page share-page" style="padding-top: {{statusBarHeight + 10}}px;">
+    <view class="dict-head">
+      <view class="back-btn" bindtap="goBack">‹</view>
+      <text class="head-title">账单共享</text>
+      <view class="head-placeholder"></view>
+    </view>
+
+    <view class="card code-card">
+      <text class="code-label">我的账本号</text>
+      <view class="code-row">
+        <text class="code-value">{{myCode}}</text>
+        <text class="code-copy" bindtap="copyCode">复制</text>
+      </view>
+      <text class="code-tip">把账本号发给好友，对方输入后即可申请查看你的账单</text>
+    </view>
+
+    <view class="group-title">申请查看他人账单</view>
+    <view class="card form-card">
+      <input
+        class="form-input"
+        type="number"
+        placeholder="对方账本号"
+        placeholder-class="form-ph"
+        value="{{form.code}}"
+        maxlength="10"
+        bindinput="onCodeInput"
+      />
+      <input
+        class="form-input form-input-last"
+        placeholder="申请附言（选填）"
+        placeholder-class="form-ph"
+        value="{{form.message}}"
+        maxlength="200"
+        bindinput="onMessageInput"
+      />
+      <view class="primary-btn" bindtap="submit">发送申请</view>
+    </view>
+
+    <view class="group-title">待我审批（{{pending.length}}）</view>
+    <view class="card list-card" wx:if="{{pending.length}}">
+      <view class="req-row" wx:for="{{pending}}" wx:key="id">
+        <view class="req-main">
+          <text class="req-name">{{item.peer.nickName}}</text>
+          <text class="req-desc">{{item.message || '请求查看你的账单'}}</text>
+        </view>
+        <view class="req-actions">
+          <text class="req-btn reject" data-id="{{item.id}}" data-action="reject" bindtap="handle">拒绝</text>
+          <text class="req-btn accept" data-id="{{item.id}}" data-action="approve" bindtap="handle">同意</text>
+        </view>
+      </view>
+    </view>
+    <view class="card empty" wx:elif="{{!loading}}">
+      <text class="empty-icon">📭</text>
+      <text class="empty-text">暂无待审批的申请</text>
+    </view>
+
+    <view class="group-title">我发出的申请</view>
+    <view class="card list-card" wx:if="{{outgoing.length}}">
+      <view class="req-row" wx:for="{{outgoing}}" wx:key="id">
+        <view class="req-main">
+          <text class="req-name">{{item.peer.nickName}}</text>
+          <text class="req-desc">{{item.message || '申请查看对方账单'}}</text>
+        </view>
+        <text class="status-tag status-{{item.status}}">{{item.statusText}}</text>
+      </view>
+    </view>
+    <view class="card empty" wx:elif="{{!loading}}">
+      <text class="empty-icon">📝</text>
+      <text class="empty-text">还没有发出过申请</text>
+    </view>
+
+    <view class="group-title">已通过的账本</view>
+    <view class="card list-card" wx:if="{{owners.length}}">
+      <view class="req-row" wx:for="{{owners}}" wx:key="id">
+        <view class="req-main">
+          <text class="req-name">{{item.nickName}}</text>
+          <text class="req-desc">可到「明细」页顶部切换查看</text>
+        </view>
+        <text class="status-tag status-1">已通过</text>
+      </view>
+    </view>
+    <view class="card empty" wx:elif="{{!loading}}">
+      <text class="empty-icon">🔒</text>
+      <text class="empty-text">暂无已获授权的账本</text>
+    </view>
+  </view>
+</scroll-view>
+
+<loading show="{{loading}}" text="{{loadingText}}" />
+<notice id="notice" />

@@ -18,10 +18,11 @@ function decorateBill(bill) {
   const category = cache.findCategory(bill.categoryId)
   const payment = cache.findPayment(bill.paymentMethodId)
   return Object.assign({}, bill, {
-    catName: category ? category.name : '未分类',
-    catIconUrl: category ? category.iconUrl : cache.defaultIcon('category'),
-    payName: payment ? payment.name : '未指定',
-    payIconUrl: payment ? payment.iconUrl : cache.defaultIcon('payment'),
+    // 他人账本由服务端带回主人的分类/支付方式，优先使用，避免用错本地字典
+    catName: bill.categoryName || (category ? category.name : '未分类'),
+    catIconUrl: bill.categoryIconUrl || (category ? category.iconUrl : cache.defaultIcon('category')),
+    payName: bill.paymentName || (payment ? payment.name : '未指定'),
+    payIconUrl: bill.paymentIconUrl || (payment ? payment.iconUrl : cache.defaultIcon('payment')),
     amountText: util.formatMoney(bill.amount),
     amountSigned: (Number(bill.direction) === 2 ? '+' : '-') + util.formatMoney(bill.amount),
     typeClass: Number(bill.direction) === 2 ? 'income' : 'expense',

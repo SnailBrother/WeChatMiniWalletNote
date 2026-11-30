@@ -13,6 +13,7 @@ CREATE TABLE WeChatMiniProgram.dbo.WalletNoteUser (
                   CONSTRAINT DF_User_status DEFAULT 1              -- 账号状态 1正常 0禁用，默认正常
                   CONSTRAINT CK_User_status CHECK (status IN (0,1)), -- 状态只能为 0 或 1
     remark        NVARCHAR(128) NULL,               -- 备注
+    avatar_url        NVARCHAR(255) NULL,               -- 头像
     CONSTRAINT UQ_WalletNoteUser_openid UNIQUE (openid)  -- ★ 改名，避免与其他表的约束名冲突
 );
 
@@ -57,6 +58,23 @@ CREATE TABLE WeChatMiniProgram.dbo.WalletNoteCategory (
         REFERENCES WeChatMiniProgram.dbo.WalletNoteUser(openid)
         ON DELETE CASCADE                           -- 删除用户时级联删除其类别字典
 );
+
+
+  CREATE TABLE WeChatMiniProgram.dbo.WalletNoteShareRequest (
+    id            INT IDENTITY(1,1) PRIMARY KEY,
+    owner_openid  VARCHAR(64)  NOT NULL,   -- 被申请人（账单主人）
+    requester_openid VARCHAR(64) NOT NULL, -- 申请人
+    status        TINYINT      NOT NULL DEFAULT 0
+                  CONSTRAINT CK_Req_status CHECK (status IN (0,1,2)), -- 0 待审批 1 已通过 2 已拒绝
+    message       NVARCHAR(200) NULL,      -- 申请附言
+    created_at    DATETIME2(0) NOT NULL CONSTRAINT DF_Req_created DEFAULT (SYSDATETIME()),
+    handled_at    DATETIME2(0) NULL,       -- 审批时间
+    CONSTRAINT UQ_Req_pair UNIQUE (owner_openid, requester_openid), -- 同一对只能有一条（重复申请走更新）
+    CONSTRAINT FK_Req_Owner FOREIGN KEY (owner_openid)
+      REFERENCES WeChatMiniProgram.dbo.WalletNoteUser(openid) ON DELETE CASCADE,
+    CONSTRAINT FK_Req_Requester FOREIGN KEY (requester_openid)
+      REFERENCES WeChatMiniProgram.dbo.WalletNoteUser(openid)
+  );
 
 
  

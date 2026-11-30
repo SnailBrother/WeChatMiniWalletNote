@@ -129,7 +129,8 @@ const T = {
   user: 'WeChatMiniProgram.dbo.WalletNoteUser',
   pay: 'WeChatMiniProgram.dbo.WalletNotePaymentMethod',
   cat: 'WeChatMiniProgram.dbo.WalletNoteCategory',
-  list: 'WeChatMiniProgram.dbo.WalletNoteList'
+  list: 'WeChatMiniProgram.dbo.WalletNoteList',
+  share: 'WeChatMiniProgram.dbo.WalletNoteShareRequest'
 };
 
 // 方向：1 支出  2 收入；分类与支付方式两个方向都提供，可在设置里停用不需要的
@@ -228,6 +229,22 @@ function mapBill(row) {
   };
 }
 
+/** 共享申请：附带对端用户信息，前端不用再单独查 */
+function mapShareRequest(row) {
+  return {
+    id: row.id,
+    status: Number(row.status),
+    message: row.message || '',
+    createdAt: row.created_at,
+    handledAt: row.handled_at,
+    peer: {
+      id: row.peer_id == null ? null : Number(row.peer_id),
+      nickName: row.peer_name || '记账用户',
+      avatarUrl: row.peer_avatar || ''
+    }
+  };
+}
+
 /** 包裹异步路由，统一错误处理 */
 function wrap(handler) {
   return (req, res, next) => {
@@ -264,12 +281,17 @@ async function ensureSchema() {
       );
     END
 
-    IF NOT EXISTS (
-      SELECT 1 FROM sys.columns
-      WHERE object_id = OBJECT_ID('${T.user}') AND name = 'avatar_url'
-    )
+    -- 注意：sys.columns 必须限定到目标库，否则会去“当前连接库”里查，
+    -- 当 .env 的 DB_NAME 与 WeChatMiniProgram 不一致时会误判成“列不存在”
+    IF COL_LENGTH('${T.user}', 'avatar_url') IS NULL
     BEGIN
-      ALTER TABLE ${T.user} ADD avatar_url NVARCHAR(255) NULL;
+      BEGIN TRY
+        ALTER TABLE ${T.user} ADD avatar_url NVARCHAR(255) NULL;
+      END TRY
+      BEGIN CATCH
+        -- 2705：列已存在（并发/元数据不可见时可能出现），直接忽略
+        IF ERROR_NUMBER() <> 2705 THROW;
+      END CATCH
     END
   `);
 
@@ -324,6 +346,28 @@ async function ensureSchema() {
         is_deleted        BIT           NOT NULL CONSTRAINT DF_List_del DEFAULT 0,
         CONSTRAINT FK_List_User FOREIGN KEY (openid)
           REFERENCES ${T.user}(openid) ON DELETE CASCADE
+      );
+    END
+  `);
+
+  // 账单共享申请：同一对（主人 + 申请人）只保留一条，重复申请走更新
+  await pool.request().query(`
+    IF OBJECT_ID('${T.share}', 'U') IS NULL
+    BEGIN
+      CREATE TABLE ${T.share} (
+        id               INT IDENTITY(1,1) PRIMARY KEY,
+        owner_openid     VARCHAR(64)   NOT NULL,
+        requester_openid VARCHAR(64)   NOT NULL,
+        status           TINYINT       NOT NULL CONSTRAINT DF_Req_status DEFAULT 0
+                         CONSTRAINT CK_Req_status CHECK (status IN (0,1,2)),
+        message          NVARCHAR(200) NULL,
+        created_at       DATETIME2(0)  NOT NULL CONSTRAINT DF_Req_created DEFAULT (SYSDATETIME()),
+        handled_at       DATETIME2(0)  NULL,
+        CONSTRAINT UQ_Req_pair UNIQUE (owner_openid, requester_openid),
+        CONSTRAINT FK_Req_Owner FOREIGN KEY (owner_openid)
+          REFERENCES ${T.user}(openid) ON DELETE CASCADE,
+        CONSTRAINT FK_Req_Requester FOREIGN KEY (requester_openid)
+          REFERENCES ${T.user}(openid)
       );
     END
   `);
@@ -684,6 +728,23 @@ app.get('/api/WeChatMiniProgram/bootstrap', wrap(async (req, res) => {
 }));
 
 // ==================== 账单 ====================
+async function findUserById(id) {
+  const rs = await pool.request()
+    .input('id', sql.Int, id)
+    .query(`SELECT TOP 1 id, openid, nick_name, avatar_url FROM ${T.user} WHERE id = @id`);
+  return rs.recordset[0] || null;
+}
+
+/** 申请人是否已获得账单主人的查看授权 */
+async function hasViewPermission(ownerOpenid, requesterOpenid) {
+  const rs = await pool.request()
+    .input('owner', sql.NVarChar(64), ownerOpenid)
+    .input('requester', sql.NVarChar(64), requesterOpenid)
+    .query(`SELECT TOP 1 id FROM ${T.share}
+            WHERE owner_openid = @owner AND requester_openid = @requester AND status = 1`);
+  return !!rs.recordset[0];
+}
+
 app.get('/api/WeChatMiniProgram/bills', wrap(async (req, res) => {
   const page = toInt(req.query.page, 1, 100000, 1);
   const pageSize = toInt(req.query.pageSize, 1, 2000, 50);
@@ -693,27 +754,43 @@ app.get('/api/WeChatMiniProgram/bills', wrap(async (req, res) => {
   const start = req.query.start && isValidDateStr(req.query.start) ? String(req.query.start) : null;
   const end = req.query.end && isValidDateStr(req.query.end) ? String(req.query.end) : null;
 
-  const conditions = ['openid = @openid', 'is_deleted = 0'];
-  const request = pool.request().input('openid', sql.NVarChar(64), req.openId);
+  // ownerId 不是自己时，按“查看他人账本”处理，必须已有通过的共享申请
+  let targetOpenid = req.openId;
+  let viewOther = false;
+  const ownerId = toInt(req.query.ownerId, 1, Number.MAX_SAFE_INTEGER, 0);
+  if (ownerId && ownerId !== Number(req.user.id)) {
+    const owner = await findUserById(ownerId);
+    if (!owner) return res.status(404).json({ success: false, error: '账本不存在' });
+    if (!(await hasViewPermission(owner.openid, req.openId))) {
+      return res.status(403).json({ success: false, code: 'NO_SHARE_PERMISSION', error: '没有查看该账本的权限' });
+    }
+    targetOpenid = owner.openid;
+    viewOther = true;
+  }
+
+  // 查看他人账本时账单要加别名 l，JOIN 对方的分类与支付方式
+  const col = name => (viewOther ? `l.${name}` : name);
+  const conditions = [`${col('openid')} = @openid`, `${col('is_deleted')} = 0`];
+  const request = pool.request().input('openid', sql.NVarChar(64), targetOpenid);
 
   if (start) {
-    conditions.push('transaction_date >= @start');
+    conditions.push(`${col('transaction_date')} >= @start`);
     request.input('start', sql.VarChar(10), start);
   }
   if (end) {
-    conditions.push('transaction_date <= @end');
+    conditions.push(`${col('transaction_date')} <= @end`);
     request.input('end', sql.VarChar(10), end);
   }
   if (direction === 1 || direction === 2) {
-    conditions.push('direction = @direction');
+    conditions.push(`${col('direction')} = @direction`);
     request.input('direction', sql.TinyInt, direction);
   }
   if (categoryId > 0) {
-    conditions.push('category_id = @categoryId');
+    conditions.push(`${col('category_id')} = @categoryId`);
     request.input('categoryId', sql.Int, categoryId);
   }
   if (keyword) {
-    conditions.push('note LIKE @keyword');
+    conditions.push(`${col('note')} LIKE @keyword`);
     request.input('keyword', sql.NVarChar(60), `%${keyword}%`);
   }
 
@@ -721,32 +798,63 @@ app.get('/api/WeChatMiniProgram/bills', wrap(async (req, res) => {
   request.input('offset', sql.Int, (page - 1) * pageSize);
   request.input('pageSize', sql.Int, pageSize);
 
+  const fromSql = viewOther
+    ? `${T.list} l
+       LEFT JOIN ${T.cat} c ON c.id = l.category_id AND c.openid = l.openid
+       LEFT JOIN ${T.pay} p ON p.id = l.payment_method_id AND p.openid = l.openid`
+    : T.list;
+  // 他人账本的分类/支付方式属于主人自己，必须由服务端 JOIN 出来，
+  // 不能用申请人的本地字典（ID 会撞车，名字和图标都是错的）
+  const selectSql = viewOther
+    ? `SELECT l.id, l.direction, l.amount, l.category_id, l.payment_method_id,
+              CONVERT(VARCHAR(10), l.transaction_date, 23) AS transaction_date,
+              l.note, l.created_at, l.updated_at,
+              c.name AS category_name, c.icon_id AS category_icon_id,
+              p.name AS payment_name, p.icon_id AS payment_icon_id
+       FROM ${fromSql}`
+    : `SELECT id, direction, amount, category_id, payment_method_id,
+              CONVERT(VARCHAR(10), transaction_date, 23) AS transaction_date,
+              note, created_at, updated_at
+       FROM ${fromSql}`;
+
   const rs = await request.query(`
-    SELECT id, direction, amount, category_id, payment_method_id,
-           CONVERT(VARCHAR(10), transaction_date, 23) AS transaction_date,
-           note, created_at, updated_at
-    FROM ${T.list}
+    ${selectSql}
     WHERE ${where}
-    ORDER BY transaction_date DESC, id DESC
+    ORDER BY ${col('transaction_date')} DESC, ${col('id')} DESC
     OFFSET @offset ROWS FETCH NEXT @pageSize ROWS ONLY;
   `);
 
-  const countRequest = pool.request().input('openid', sql.NVarChar(64), req.openId);
+  const countRequest = pool.request().input('openid', sql.NVarChar(64), targetOpenid);
   if (start) countRequest.input('start', sql.VarChar(10), start);
   if (end) countRequest.input('end', sql.VarChar(10), end);
   if (direction === 1 || direction === 2) countRequest.input('direction', sql.TinyInt, direction);
   if (categoryId > 0) countRequest.input('categoryId', sql.Int, categoryId);
   if (keyword) countRequest.input('keyword', sql.NVarChar(60), `%${keyword}%`);
 
-  const countRs = await countRequest.query(`SELECT COUNT(1) AS total FROM ${T.list} WHERE ${where}`);
+  const countFrom = viewOther ? `${T.list} l` : T.list;
+  const countRs = await countRequest.query(`SELECT COUNT(1) AS total FROM ${countFrom} WHERE ${where}`);
   const total = Number(countRs.recordset[0].total) || 0;
+
+  const list = rs.recordset.map(row => {
+    const bill = mapBill(row);
+    if (!viewOther) return bill;
+    return Object.assign(bill, {
+      categoryName: row.category_name || '未分类',
+      categoryIconId: row.category_icon_id == null ? 0 : Number(row.category_icon_id),
+      categoryIconUrl: iconUrl(CATEGORY_ICON_BASE, row.category_icon_id, CATEGORY_ICON_COUNT),
+      paymentName: row.payment_name || '未指定',
+      paymentIconId: row.payment_icon_id == null ? 0 : Number(row.payment_icon_id),
+      paymentIconUrl: iconUrl(PAYMENT_ICON_BASE, row.payment_icon_id, PAYMENT_ICON_COUNT)
+    });
+  });
 
   res.json({
     success: true,
-    list: rs.recordset.map(mapBill),
+    list,
     total,
     page,
     pageSize,
+    viewOther,
     hasMore: page * pageSize < total
   });
 }));
@@ -1145,6 +1253,138 @@ function registerDictionaryRoutes(path, table, iconBase, iconCount) {
 
 registerDictionaryRoutes('categories', T.cat, CATEGORY_ICON_BASE, CATEGORY_ICON_COUNT);
 registerDictionaryRoutes('payment-methods', T.pay, PAYMENT_ICON_BASE, PAYMENT_ICON_COUNT);
+
+// ==================== 账单共享 ====================
+const SHARE_STATUS = { pending: 0, approved: 1, rejected: 2 };
+
+/** 我的账本号 + 收到的申请 + 发出的申请 + 已授权的账本 */
+app.get('/api/WeChatMiniProgram/share/info', wrap(async (req, res) => {
+  const [inRs, outRs] = await Promise.all([
+    pool.request()
+      .input('openid', sql.NVarChar(64), req.openId)
+      .query(`SELECT r.id, r.status, r.message, r.created_at, r.handled_at,
+                     u.id AS peer_id, u.nick_name AS peer_name, u.avatar_url AS peer_avatar
+              FROM ${T.share} r
+              LEFT JOIN ${T.user} u ON u.openid = r.requester_openid
+              WHERE r.owner_openid = @openid
+              ORDER BY r.id DESC`),
+    pool.request()
+      .input('openid', sql.NVarChar(64), req.openId)
+      .query(`SELECT r.id, r.status, r.message, r.created_at, r.handled_at,
+                     u.id AS peer_id, u.nick_name AS peer_name, u.avatar_url AS peer_avatar
+              FROM ${T.share} r
+              LEFT JOIN ${T.user} u ON u.openid = r.owner_openid
+              WHERE r.requester_openid = @openid
+              ORDER BY r.id DESC`)
+  ]);
+
+  const outgoing = outRs.recordset.map(mapShareRequest);
+  res.json({
+    success: true,
+    code: Number(req.user.id),
+    incoming: inRs.recordset.map(mapShareRequest),
+    outgoing,
+    // 已通过、可在明细页切换查看的账本
+    owners: outgoing.filter(item => item.status === SHARE_STATUS.approved)
+      .map(item => ({ id: item.peer.id, nickName: item.peer.nickName, avatarUrl: item.peer.avatarUrl }))
+  });
+}));
+
+/** 明细页账本切换需要的授权列表 */
+app.get('/api/WeChatMiniProgram/share/owners', wrap(async (req, res) => {
+  const rs = await pool.request()
+    .input('openid', sql.NVarChar(64), req.openId)
+    .query(`SELECT u.id, u.nick_name, u.avatar_url
+            FROM ${T.share} r
+            JOIN ${T.user} u ON u.openid = r.owner_openid
+            WHERE r.requester_openid = @openid AND r.status = 1
+            ORDER BY r.handled_at DESC, r.id DESC`);
+  res.json({
+    success: true,
+    owners: rs.recordset.map(row => ({
+      id: Number(row.id),
+      nickName: row.nick_name || '记账用户',
+      avatarUrl: row.avatar_url || ''
+    }))
+  });
+}));
+
+/** 发起申请：同一对重复申请时，已拒绝的重新置为待审批 */
+app.post('/api/WeChatMiniProgram/share/requests', wrap(async (req, res) => {
+  const body = req.body || {};
+  const ownerCode = toInt(body.ownerCode, 1, Number.MAX_SAFE_INTEGER, 0);
+  if (!ownerCode) return res.status(400).json({ success: false, error: '请输入正确的账本号' });
+  if (ownerCode === Number(req.user.id)) {
+    return res.status(400).json({ success: false, error: '不能申请查看自己的账本' });
+  }
+
+  const owner = await findUserById(ownerCode);
+  if (!owner) return res.status(404).json({ success: false, error: '账本号不存在' });
+
+  const message = String(body.message == null ? '' : body.message).trim().slice(0, 200);
+  const existing = await pool.request()
+    .input('owner', sql.NVarChar(64), owner.openid)
+    .input('requester', sql.NVarChar(64), req.openId)
+    .query(`SELECT TOP 1 id, status FROM ${T.share}
+            WHERE owner_openid = @owner AND requester_openid = @requester`);
+  const current = existing.recordset[0];
+
+  if (current) {
+    const status = Number(current.status);
+    if (status === SHARE_STATUS.approved) {
+      return res.status(400).json({ success: false, error: '对方已同意，无需重复申请' });
+    }
+    if (status === SHARE_STATUS.pending) {
+      return res.status(400).json({ success: false, error: '申请已提交，请等待对方处理' });
+    }
+    await pool.request()
+      .input('id', sql.Int, current.id)
+      .input('message', sql.NVarChar(200), message)
+      .query(`UPDATE ${T.share}
+              SET status = 0, message = @message, created_at = SYSDATETIME(), handled_at = NULL
+              WHERE id = @id`);
+  } else {
+    await pool.request()
+      .input('owner', sql.NVarChar(64), owner.openid)
+      .input('requester', sql.NVarChar(64), req.openId)
+      .input('message', sql.NVarChar(200), message)
+      .query(`INSERT INTO ${T.share} (owner_openid, requester_openid, status, message)
+              VALUES (@owner, @requester, 0, @message)`);
+  }
+
+  notifyUser(owner.openid, 'share', 'request');
+  res.json({ success: true });
+}));
+
+/** 账单主人同意 / 拒绝申请 */
+async function handleShareRequest(req, res, approve) {
+  const id = toInt(req.params.id, 1, Number.MAX_SAFE_INTEGER, 0);
+  if (!id) return res.status(400).json({ success: false, error: '申请 ID 不合法' });
+
+  const rs = await pool.request()
+    .input('id', sql.Int, id)
+    .input('openid', sql.NVarChar(64), req.openId)
+    .query(`SELECT TOP 1 id, requester_openid, status FROM ${T.share}
+            WHERE id = @id AND owner_openid = @openid`);
+  const request = rs.recordset[0];
+  if (!request) return res.status(404).json({ success: false, error: '申请不存在' });
+  if (Number(request.status) !== SHARE_STATUS.pending) {
+    return res.status(400).json({ success: false, error: '该申请已处理过' });
+  }
+
+  await pool.request()
+    .input('id', sql.Int, id)
+    .input('openid', sql.NVarChar(64), req.openId)
+    .input('status', sql.TinyInt, approve ? SHARE_STATUS.approved : SHARE_STATUS.rejected)
+    .query(`UPDATE ${T.share} SET status = @status, handled_at = SYSDATETIME()
+            WHERE id = @id AND owner_openid = @openid`);
+
+  notifyUser(request.requester_openid, 'share', approve ? 'approve' : 'reject');
+  res.json({ success: true });
+}
+
+app.post('/api/WeChatMiniProgram/share/requests/:id/approve', wrap((req, res) => handleShareRequest(req, res, true)));
+app.post('/api/WeChatMiniProgram/share/requests/:id/reject', wrap((req, res) => handleShareRequest(req, res, false)));
 
 // ==================== 头像上传 ====================
 app.post('/api/WeChatMiniProgram/avatar', async (req, res) => {

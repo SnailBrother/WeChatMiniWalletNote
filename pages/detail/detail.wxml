@@ -1,5 +1,15 @@
 <scroll-view class="page-scroll" scroll-y>
   <view class="page" style="padding-top: {{statusBarHeight + 10}}px;">
+    <view class="owner-bar" wx:if="{{owners.length}}">
+      <view
+        class="owner-chip {{item.active ? 'owner-chip_active' : ''}}"
+        wx:for="{{ledgerChips}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="toggleLedger"
+      >{{item.name}}</view>
+    </view>
+
     <view class="seg">
       <view
         class="seg-item {{mode === item.key ? 'seg-item_active' : ''}}"
@@ -35,16 +45,20 @@
       </view>
       <view class="card list-card">
         <view
-          class="record"
+          class="record {{item.toneClass}}"
           wx:for="{{group.records}}"
-          wx:key="id"
+          wx:key="uid"
           data-id="{{item.id}}"
+          data-owner="{{item.ledgerId}}"
           bindtap="onRecordTap"
           bindlongpress="onRecordLongPress"
         >
           <image class="record-img" src="{{item.catIconUrl}}" mode="aspectFit" />
           <view class="record-main">
-            <text class="record-name">{{item.catName}}</text>
+            <view class="record-title">
+              <text class="record-name">{{item.catName}}</text>
+              <text class="record-owner" wx:if="{{multiView}}">{{item.ledgerName}}</text>
+            </view>
             <text class="record-note">{{item.note || '无备注'}}</text>
           </view>
           <view class="record-right">
@@ -57,10 +71,10 @@
 
     <view class="card empty" wx:if="{{!groups.length && !loading}}">
       <text class="empty-icon">🗒️</text>
-      <text class="empty-text">该时间段暂无记录</text>
+      <text class="empty-text">{{selectedIds.length ? '该时间段暂无记录' : '请点击上方选择要查看的账本'}}</text>
     </view>
 
-    <view class="tip-text" wx:if="{{groups.length}}">点击记录可修改，长按可删除</view>
+    <view class="tip-text" wx:if="{{groups.length}}">{{multiView ? '多账本合看：带底色的是好友的记录，仅可查看' : (onlyOther ? '正在查看好友的账本，仅可查看' : '点击记录可修改，长按可删除')}}</view>
   </view>
 </scroll-view>
 

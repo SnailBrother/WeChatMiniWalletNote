@@ -23,6 +23,7 @@ Page({
     totalIncomeText: '0.00',
     recordCount: 0,
     dayCount: 0,
+    pendingCount: 0,
     settings: DEFAULT_PREFS
   },
 
@@ -34,6 +35,7 @@ Page({
     this._offWs = ws.onChange(change => {
       if (!this._visible) return
       if (change.scope === 'bill' || change.scope === 'dict') this.loadOverview(false)
+      if (change.scope === 'share') this.loadShareInfo()
     })
   },
 
@@ -45,6 +47,7 @@ Page({
     this._visible = true
     base.setTabBarActive(this, 'mine')
     this.applyUser()
+    this.loadShareInfo()
     const needLoad = !this._loaded || cache.getVersion('overview') !== this._vOverview
     if (needLoad) {
       this.loadOverview(!this._loaded)
@@ -79,6 +82,21 @@ Page({
         avatarUrl: user.avatarUrl || ''
       })
     }
+  },
+
+  /** 待我审批的共享申请数量，失败不影响主页面 */
+  loadShareInfo() {
+    return getApp().ensureReady()
+      .then(() => api.get('/share/info'))
+      .then(res => {
+        const pending = (res.incoming || []).filter(item => Number(item.status) === 0).length
+        if (pending !== this.data.pendingCount) this.setData({ pendingCount: pending })
+      })
+      .catch(() => { /* ignore */ })
+  },
+
+  goShare() {
+    wx.navigateTo({ url: '/pages/share/share' })
   },
 
   /** 选择本地图片并上传为头像 */

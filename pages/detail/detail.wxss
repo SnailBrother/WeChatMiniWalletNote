@@ -1,3 +1,31 @@
+.owner-bar {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 6rpx;
+  padding: 0 2rpx;
+}
+
+.owner-chip {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: #6b7488;
+  padding: 14rpx 28rpx;
+  background-color: #ffffff;
+  border-radius: 999rpx;
+  margin-right: 16rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 8rpx 20rpx rgba(31, 42, 74, 0.05);
+}
+
+.owner-chip_active {
+  color: #ffffff;
+  background-color: #5b7cfa;
+  font-weight: 600;
+  box-shadow: 0 10rpx 22rpx rgba(91, 124, 250, 0.28);
+}
+
 .period-bar {
   display: flex;
   flex-direction: row;
@@ -136,4 +164,47 @@
   font-size: 21rpx;
   color: #b3bac8;
   margin-top: 36rpx;
+}
+
+/* 合看：我的 + 好友，好友的记录用底色区分 */
+.record-title {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.record-owner {
+  font-size: 18rpx;
+  color: #5b7cfa;
+  background-color: #eef1ff;
+  border-radius: 10rpx;
+  padding: 2rpx 10rpx;
+  margin-left: 10rpx;
+}
+
+.list-card .record-tone-1,
+.list-card .record-tone-2,
+.list-card .record-tone-3,
+.list-card .record-tone-4 {
+  border-radius: 20rpx;
+  border-bottom: none;
+  padding-left: 14rpx;
+  padding-right: 14rpx;
+  margin: 6rpx 0;
+}
+
+.list-card .record-tone-1 {
+  background-color: #eef3ff;
+}
+
+.list-card .record-tone-2 {
+  background-color: #ecf9f2;
+}
+
+.list-card .record-tone-3 {
+  background-color: #fff5e9;
+}
+
+.list-card .record-tone-4 {
+  background-color: #f6efff;
 }

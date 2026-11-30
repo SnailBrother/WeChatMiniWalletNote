@@ -5,7 +5,8 @@
     "pages/add/add",
     "pages/chart/chart",
     "pages/mine/mine",
-    "pages/dict/dict"
+    "pages/dict/dict",
+    "pages/share/share"
   ],
   "window": {
     "navigationBarTextStyle": "black",

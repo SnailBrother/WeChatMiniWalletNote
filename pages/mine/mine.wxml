@@ -39,6 +39,14 @@
         </view>
         <text class="setting-arrow">›</text>
       </view>
+      <view class="setting-row" bindtap="goShare">
+        <view class="setting-main">
+          <text class="setting-name">账单共享</text>
+          <text class="setting-desc">申请查看他人账单 / 处理别人的申请</text>
+        </view>
+        <text class="setting-value" wx:if="{{pendingCount}}">{{pendingCount}} 条待审批</text>
+        <text class="setting-arrow">›</text>
+      </view>
       <view class="setting-row">
         <view class="setting-main">
           <text class="setting-name">数据存储</text>
